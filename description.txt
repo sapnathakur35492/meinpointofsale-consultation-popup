@@ -1,0 +1,201 @@
+Task: Implement 3-Step Desktop Popup Flow on Product Pages (meinpointof.sale)
+Goal
+
+Implement a 3-step consultation popup on product pages of www.meinpointof.sale
+ to help visitors who spend time reading product details. The popup should appear only for engaged users and collect contact requests (email or callback). Graphics for all steps will be provided.
+
+Where it should run
+
+Only on product detail pages (PDPs).
+
+Must be desktop only:
+
+Do not show on mobile devices or touch devices.
+
+Desktop criteria can be something like:
+
+pointer: coarse OR width < 992px ? do not show.
+
+Trigger logic (when to open)
+
+Open the popup only when both conditions are met:
+
+Time on page ? 65 seconds
+
+Scroll depth ? 60% (user has scrolled at least 60% down the page)
+
+Only trigger once per page load.
+
+Frequency / Suppression rules (important)
+
+Use localStorage to store the popup state per user:
+
+If user closes the popup (X button):
+? do not show again for 7 days
+
+If user uses the popup (e.g., clicks “Yes, short consultation” to proceed from Step 1 to Step 2):
+? do not show again for 30 days
+
+If user submits contact (email sent or callback requested):
+? do not show again ever (or for a very long time, e.g. 3650 days)
+
+Also: show at most one popup per session/page, and never spam the user.
+
+UX / Flow (3 steps)
+
+We provide JPG graphics for each step. The developer should implement the flow and interactions on top of these graphics or recreate the UI in HTML/CSS based on the designs.
+
+Step 1 (Entry)
+
+Shows headline + short text + 2 actions:
+
+Primary button: “Yes, short consultation”
+
+Secondary option: “I’ll keep browsing”
+
+When primary button clicked:
+
+mark popup as used (30-day suppression)
+
+go to Step 2
+
+When secondary option clicked OR X clicked:
+
+close popup + mark as closed (7-day suppression)
+
+Step 2 (Topic selection)
+
+Title: “What is your project about?”
+
+4 selectable buttons (with icons):
+
+Packaging
+
+Display/Counter stand
+
+Special construction
+
+Not sure
+
+User must select one option ? then continue to Step 3
+
+Store selected topic for submission.
+
+Step 3 (Contact choice)
+
+Title: “So you can be sure it fits”
+
+User can choose Email or Phone callback
+
+Two clearly separated sections (left = email, right = phone)
+
+Fields:
+
+Email side
+
+Email input (required)
+
+Message textarea (optional)
+
+CTA button (copy from design; should be conversion-oriented, not just “Send”)
+
+Phone side
+
+First name input (optional)
+
+Phone number input (required)
+
+CTA button: “Request one-time callback”
+
+Small note: callback duration is 5–10 minutes (meaning the call lasts 5–10 minutes)
+
+USPs
+
+Show USPs only once (no duplicates), placed as shown in the final design:
+
+One-time consultation for your project
+
+Free & non-binding
+
+Reply the same day
+
+No sharing of your data
+
+Submission / Handling
+
+Preferred behavior: send leads to anfragen@crossover-mediagroup.de
+.
+
+Two possible implementations:
+
+Option A (fast, no backend)
+
+Use mailto: links to open the user’s email client, prefilled with:
+
+Subject: “MPOS Consultation Request”
+
+Body includes:
+
+selected topic
+
+page URL
+
+email or phone + name
+
+message
+
+Option B (recommended for production)
+
+Post to a backend endpoint (or webhook) that sends an email to anfragen@crossover-mediagroup.de and returns success.
+If backend is used, on successful response:
+
+mark popup as submitted (never show again)
+
+Developer should implement in a way that we can switch from mailto ? backend later easily.
+
+Technical requirements
+
+Lightweight, vanilla JS acceptable. Must not block page performance.
+
+Use localStorage keys like mpos_popup_state_v1 with { status, ts }.
+
+Accessible modal behavior:
+
+overlay + centered dialog
+
+ESC closes (optional)
+
+close button visible
+
+prevent background scroll while open
+
+Ensure the popup does not conflict with existing site CSS (namespaced classes).
+
+Must work in modern browsers (Chrome/Edge/Firefox/Safari).
+
+Assets provided
+
+We will deliver:
+
+Step 1 JPG
+
+Step 2 JPG
+
+Step 3 JPG (final approved)
+These should be used as visual reference or as background/hero images in the implementation.
+
+Acceptance criteria
+
+Popup appears only on desktop product pages
+
+Opens only after 65s + 60% scroll
+
+Frequency rules strictly respected (7 days / 30 days / never)
+
+3-step navigation works correctly
+
+Topic selection captured and included in submission
+
+Email + callback submissions go to anfragen@crossover-mediagroup.de
+
+UI matches provided designs closely

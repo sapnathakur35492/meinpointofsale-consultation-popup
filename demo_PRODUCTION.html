@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MPOS Popup Demo</title>
+    <!-- 1. Include the Popup CSS -->
+    <link rel="stylesheet" href="popup.css">
+    <style>
+        body {
+            font-family: sans-serif;
+            line-height: 1.6;
+            margin: 0;
+            padding: 0;
+            color: #333;
+        }
+
+        header {
+            background: #163b6e;
+            color: #fff;
+            padding: 20px;
+            text-align: center;
+        }
+
+        .container {
+            max-width: 960px;
+            margin: 40px auto;
+            padding: 0 20px;
+        }
+
+        .product-image {
+            background: #eee;
+            height: 300px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 20px;
+        }
+
+        .dummy-block {
+            margin-bottom: 40px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <header>
+        <h1>MeinPointOfSale - Product Demo</h1>
+        <p>Scroll down and wait 65 seconds to trigger the consultation popup.</p>
+    </header>
+
+    <div class="container">
+        <div class="product-image">Product Image Placeholder</div>
+        <h1>Premium Counter Display</h1>
+        <p>Price: €150.00</p>
+        <button style="background:#28a745; color:#fff; padding:10px 20px; border:none; cursor:pointer;">Add to
+            Cart</button>
+
+        <hr style="margin:40px 0;">
+
+        <div class="dummy-block">
+            <h3>Product Details</h3>
+            <p>Lorem ipsum dolor sit amet, consectetur adipiscing elit. Sed do eiusmod tempor incididunt ut labore et
+                dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip
+                ex ea commodo consequat.</p>
+            <p>Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur.
+                Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est
+                laborum.</p>
+        </div>
+
+        <div class="dummy-block">
+            <h3>Technical Specifications</h3>
+            <ul>
+                <li>Material: High quality cardboard</li>
+                <li>Dimensions: 50x50x120cm</li>
+                <li>Print: 4C Offset</li>
+                <li>Assembly: Easy fold technology</li>
+            </ul>
+        </div>
+
+        <!-- Generating long content to allow 60% scroll -->
+        <script>
+            for (let i = 0; i < 15; i++) {
+                document.write(`
+                <div class="dummy-block">
+                    <h3>More Information Section ${i + 1}</h3>
+                    <p>Lorem ipsum dolor sit amet, consectetur adipiscing elit. Vivamus lacinia odio vitae vestibulum vestibulum. Cras venenatis euismod malesuada. Nulla facilisi. Pellentesque in magna a magna ultricies consectetur.</p>
+                    <p>Suspendisse potenti. In hac habitasse platea dictumst. Proin et ipsum non augue porttitor spect. Curabitur vitae nunc sed velit dignissim sodales. Urna nisl sollicitudin nisl, eget aliquam sapien ligula at risus.</p>
+                </div>
+            `);
+            }
+        </script>
+    </div>
+
+    <footer style="background:#f1f1f1; padding:40px; text-align:center; margin-top:50px;">
+        &copy; 2026 MeinPointOfSale. All rights reserved.
+    </footer>
+
+    <!-- 2. Include the Popup Script -->
+    <script src="popup.js"></script>
+
+    <!-- Developer Helper: Clear Storage Button (Remove in Production) -->
+    <div
+        style="position:fixed; bottom:10px; right:10px; background:#eee; padding:5px; border:1px solid #ccc; font-size:12px; z-index:999999;">
+        <strong>Dev Tools:</strong>
+        <button onclick="localStorage.removeItem('mpos_popup_state_v1'); alert('Storage cleared! Reload page.');">Clear
+            Popup State</button>
+    </div>
+
+</body>
+
+</html>

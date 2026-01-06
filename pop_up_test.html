@@ -1,0 +1,185 @@
+<!-- MPOS Popup Trigger + Frequency Control -->
+<style>
+  /* Overlay + Container (minimal, kannst du mit deinem Designer ersetzen) */
+  .mpos-overlay{
+    position:fixed; inset:0; z-index:99999;
+    background:rgba(0,0,0,.55);
+    display:none; align-items:center; justify-content:center;
+  }
+  .mpos-modal{
+    width:min(980px, 92vw);
+    background:#fff; border-radius:18px;
+    box-shadow:0 25px 60px rgba(0,0,0,.35);
+    overflow:hidden;
+  }
+  .mpos-close{
+    position:absolute; right:14px; top:10px;
+    border:none; background:rgba(255,255,255,.85);
+    border-radius:999px; width:36px; height:36px;
+    cursor:pointer; font-size:18px; line-height:36px;
+  }
+  .mpos-modal-wrap{ position:relative; }
+</style>
+
+<div class="mpos-overlay" id="mposOverlay" aria-hidden="true">
+  <div class="mpos-modal">
+    <div class="mpos-modal-wrap">
+      <button class="mpos-close" id="mposClose" aria-label="Schließen">×</button>
+
+      <!-- =========================
+           HIER kommt dein Popup-Inhalt rein
+           z.B. Step 1 / Step 2 / Step 3 als HTML
+           oder ein <img src="..." style="width:100%;display:block">
+      ========================= -->
+      <div id="mposContent" style="padding:0;margin:0">
+        <!-- Beispiel: Step-1 JPG -->
+        <!-- <img src="/assets/popup/step1.jpg" alt="Beratung" style="width:100%;display:block"> -->
+        <div style="padding:26px;font-family:system-ui">
+          <h2 style="margin:0 0 10px;color:#163b6e">Popup Platzhalter</h2>
+          <p style="margin:0 0 14px;color:#445">Hier ersetzt ihr den Inhalt durch eure 3-Step-Logik.</p>
+
+          <button id="mposExampleUsed" style="padding:12px 16px;border:0;border-radius:10px;background:#163b6e;color:#fff;font-weight:700;cursor:pointer">
+            Beispiel: „Weiter“ (setzt 30 Tage)
+          </button>
+
+          <button id="mposExampleSubmitted" style="margin-left:10px;padding:12px 16px;border:0;border-radius:10px;background:#0f2f5d;color:#fff;font-weight:700;cursor:pointer">
+            Beispiel: „Kontakt gesendet“ (nie wieder)
+          </button>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  /* =========================
+     Einstellungen
+  ========================= */
+  const SETTINGS = {
+    dwellSeconds: 65,
+    scrollThreshold: 0.60,   // 60%
+    closeCooldownDays: 7,
+    usedCooldownDays: 30,
+    storageKey: "mpos_popup_state_v1",
+    desktopMinWidth: 992     // Bootstrap-ish breakpoint
+  };
+
+  /* =========================
+     Desktop only (kein Mobile/Touch)
+  ========================= */
+  const isTouch = window.matchMedia("(pointer: coarse)").matches;
+  const isSmall = window.matchMedia(`(max-width: ${SETTINGS.desktopMinWidth - 1}px)`).matches;
+  if (isTouch || isSmall) return;
+
+  /* =========================
+     Frequency Control via localStorage
+  ========================= */
+  const DAY = 86400000;
+  const now = Date.now();
+  let state = {};
+  try { state = JSON.parse(localStorage.getItem(SETTINGS.storageKey) || "{}"); } catch(e){}
+
+  // submitted => nie wieder
+  if (state.status === "submitted") return;
+
+  // closed => 7 Tage Ruhe
+  if (state.status === "closed" && (now - (state.ts||0)) < SETTINGS.closeCooldownDays * DAY) return;
+
+  // used => 30 Tage Ruhe
+  if (state.status === "used" && (now - (state.ts||0)) < SETTINGS.usedCooldownDays * DAY) return;
+
+  /* =========================
+     Trigger: 65s + 60% Scroll
+  ========================= */
+  let timeOK = false;
+  let scrollOK = false;
+  let opened = false;
+
+  setTimeout(() => {
+    timeOK = true;
+    maybeOpen();
+  }, SETTINGS.dwellSeconds * 1000);
+
+  window.addEventListener("scroll", () => {
+    const doc = document.documentElement;
+    const scrollTop = window.scrollY || doc.scrollTop || 0;
+    const scrollHeight = doc.scrollHeight || 1;
+    const viewport = window.innerHeight || 1;
+    const progress = (scrollTop + viewport) / scrollHeight;
+    if (progress >= SETTINGS.scrollThreshold) scrollOK = true;
+    maybeOpen();
+  }, { passive:true });
+
+  function maybeOpen(){
+    if (opened) return;
+    if (timeOK && scrollOK){
+      opened = true;
+      openPopup();
+    }
+  }
+
+  /* =========================
+     Popup open/close
+  ========================= */
+  const overlay = document.getElementById("mposOverlay");
+  const btnClose = document.getElementById("mposClose");
+
+  function openPopup(){
+    overlay.style.display = "flex";
+    overlay.setAttribute("aria-hidden", "false");
+    document.body.style.overflow = "hidden";
+  }
+
+  function closePopup(){
+    overlay.style.display = "none";
+    overlay.setAttribute("aria-hidden", "true");
+    document.body.style.overflow = "";
+  }
+
+  btnClose.addEventListener("click", () => {
+    // geschlossen => 7 Tage nicht erneut anzeigen
+    localStorage.setItem(SETTINGS.storageKey, JSON.stringify({ status:"closed", ts:Date.now() }));
+    closePopup();
+  });
+
+  // Klick auf Overlay schließt NICHT automatisch (respektvoller)
+  // Wenn du es willst, aktiviere:
+  // overlay.addEventListener("click", (e)=>{ if(e.target===overlay){ btnClose.click(); }});
+
+  /* =========================
+     Hooks für deine 3 Schritte
+     -> hier rufst du die Funktionen auf
+  ========================= */
+
+  // Popup genutzt => 30 Tage kein Popup
+  window.mposPopupMarkUsed = function(){
+    localStorage.setItem(SETTINGS.storageKey, JSON.stringify({ status:"used", ts:Date.now() }));
+  };
+
+  // Kontakt abgegeben => nie wieder
+  window.mposPopupMarkSubmitted = function(){
+    localStorage.setItem(SETTINGS.storageKey, JSON.stringify({ status:"submitted", ts:Date.now() }));
+  };
+
+  /* =========================
+     Demo Buttons (kannst du löschen)
+  ========================= */
+  const exUsed = document.getElementById("mposExampleUsed");
+  const exSubmitted = document.getElementById("mposExampleSubmitted");
+
+  if (exUsed) exUsed.addEventListener("click", () => {
+    window.mposPopupMarkUsed();
+    alert("Status gesetzt: used (30 Tage Ruhe)");
+    closePopup();
+  });
+
+  if (exSubmitted) exSubmitted.addEventListener("click", () => {
+    window.mposPopupMarkSubmitted();
+    alert("Status gesetzt: submitted (nie wieder)");
+    closePopup();
+  });
+
+})();
+</script>

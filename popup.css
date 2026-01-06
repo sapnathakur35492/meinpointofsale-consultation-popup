@@ -1,0 +1,329 @@
+/* =========================================
+   MPOS Popup Styles - scoped with .mpos-
+   ========================================= */
+
+/* 1. Reset for our components to avoid theme bleeding */
+.mpos-overlay *,
+.mpos-overlay *::before,
+.mpos-overlay *::after {
+    box-sizing: border-box;
+}
+
+/* 2. Overlay & Modal Container */
+.mpos-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 999999;
+    background: rgba(0, 0, 0, 0.6);
+    backdrop-filter: blur(2px);
+    display: none;
+    /* toggled via JS */
+    align-items: center;
+    justify-content: center;
+    opacity: 0;
+    transition: opacity 0.3s ease;
+}
+
+.mpos-overlay.mpos-visible {
+    display: flex !important;
+    opacity: 1;
+}
+
+.mpos-modal {
+    background: #ffffff;
+    width: 900px;
+    max-width: 92vw;
+    max-height: 90vh;
+    overflow-y: auto;
+    border-radius: 12px;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.3);
+    position: relative;
+    font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    color: #333;
+}
+
+/* Close Button */
+.mpos-close {
+    position: absolute;
+    top: 15px;
+    right: 15px;
+    width: 32px;
+    height: 32px;
+    border: none;
+    background: #f0f0f0;
+    border-radius: 50%;
+    cursor: pointer;
+    font-size: 20px;
+    line-height: 32px;
+    text-align: center;
+    color: #666;
+    z-index: 10;
+    transition: background 0.2s;
+}
+
+.mpos-close:hover {
+    background: #e0e0e0;
+    color: #000;
+}
+
+/* 3. Steps Common Styles */
+.mpos-step {
+    display: none;
+    /* All steps hidden by default */
+    padding: 40px;
+}
+
+.mpos-step.mpos-active {
+    display: block;
+    animation: mposFadeIn 0.4s ease;
+}
+
+@keyframes mposFadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(10px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.mpos-title {
+    font-size: 28px;
+    font-weight: 700;
+    margin: 0 0 15px;
+    text-align: center;
+    color: #1a1a1a;
+}
+
+.mpos-subtitle {
+    font-size: 16px;
+    color: #666;
+    text-align: center;
+    margin: 0 0 30px;
+    line-height: 1.5;
+}
+
+/* =========================================
+   Step 1: Entry
+   ========================================= */
+.mpos-step-1-content {
+    text-align: center;
+}
+
+.mpos-btn-primary {
+    background: #007bff;
+    /* Adjust branding color */
+    color: #fff;
+    border: none;
+    padding: 14px 32px;
+    font-size: 18px;
+    font-weight: 600;
+    border-radius: 6px;
+    cursor: pointer;
+    transition: transform 0.1s, background 0.2s;
+}
+
+.mpos-btn-primary:hover {
+    background: #0056b3;
+    transform: scale(1.02);
+}
+
+.mpos-link-secondary {
+    display: inline-block;
+    margin-top: 20px;
+    color: #888;
+    text-decoration: underline;
+    cursor: pointer;
+    font-size: 14px;
+    background: none;
+    border: none;
+}
+
+.mpos-link-secondary:hover {
+    color: #555;
+}
+
+/* =========================================
+   Step 2: Topic Selection
+   ========================================= */
+.mpos-topic-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 20px;
+    max-width: 600px;
+    margin: 0 auto;
+}
+
+.mpos-topic-btn {
+    background: #f8f9fa;
+    border: 2px solid #e9ecef;
+    border-radius: 8px;
+    padding: 20px;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.2s;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+}
+
+.mpos-topic-btn:hover {
+    border-color: #007bff;
+    background: #f0f8ff;
+    transform: translateY(-2px);
+}
+
+.mpos-topic-icon {
+    font-size: 32px;
+    margin-bottom: 5px;
+}
+
+.mpos-topic-label {
+    font-weight: 600;
+    font-size: 16px;
+    color: #333;
+}
+
+/* =========================================
+   Step 3: Contact (Split View)
+   ========================================= */
+.mpos-contact-split {
+    display: flex;
+    gap: 40px;
+    margin-top: 20px;
+}
+
+.mpos-col {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+}
+
+/* Divider line */
+.mpos-col+.mpos-col {
+    border-left: 1px solid #ddd;
+    padding-left: 40px;
+}
+
+.mpos-col-header {
+    font-weight: 700;
+    font-size: 18px;
+    margin-bottom: 20px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: #444;
+}
+
+.mpos-input-group {
+    margin-bottom: 15px;
+}
+
+.mpos-input-group label {
+    display: block;
+    font-size: 13px;
+    font-weight: 600;
+    margin-bottom: 6px;
+    color: #555;
+}
+
+.mpos-input,
+.mpos-textarea {
+    width: 100%;
+    padding: 10px 12px;
+    border: 1px solid #ccc;
+    border-radius: 5px;
+    font-size: 14px;
+    font-family: inherit;
+}
+
+.mpos-input:focus,
+.mpos-textarea:focus {
+    border-color: #007bff;
+    outline: none;
+}
+
+.mpos-textarea {
+    resize: vertical;
+    min-height: 80px;
+}
+
+.mpos-btn-submit {
+    background: #28a745;
+    color: #fff;
+    border: none;
+    padding: 12px;
+    font-size: 16px;
+    font-weight: 600;
+    border-radius: 5px;
+    cursor: pointer;
+    margin-top: auto;
+    /* Push to bottom if height allows */
+    transition: background 0.2s;
+}
+
+.mpos-btn-submit:hover {
+    background: #218838;
+}
+
+.mpos-note {
+    font-size: 12px;
+    color: #999;
+    margin-top: 8px;
+    text-align: center;
+}
+
+.mpos-usps {
+    display: flex;
+    justify-content: center;
+    gap: 20px;
+    margin-top: 40px;
+    padding-top: 20px;
+    border-top: 1px solid #eee;
+    flex-wrap: wrap;
+}
+
+.mpos-usp-item {
+    font-size: 13px;
+    color: #555;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.mpos-usp-icon {
+    color: #28a745;
+    font-weight: bold;
+}
+
+/* =========================================
+   Responsive Logic (Desktop Only Enforcement)
+   ========================================= */
+@media (max-width: 991px) {
+
+    /* Should stick to JS logic mostly, but CSS backup: */
+    .mpos-overlay {
+        display: none !important;
+    }
+}
+
+@media (max-width: 768px) {
+
+    /* Inner responsiveness if window gets resized small but still triggers */
+    .mpos-contact-split {
+        flex-direction: column;
+        gap: 30px;
+    }
+
+    .mpos-col+.mpos-col {
+        border-left: none;
+        padding-left: 0;
+        border-top: 1px solid #ddd;
+        padding-top: 30px;
+    }
+}

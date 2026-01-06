@@ -1,0 +1,52 @@
+MPOS Popup Implementation - Developer Guide
+=========================================
+
+Reference: Task "Implement 3-Step Desktop Popup Flow"
+
+Files Provided
+--------------
+1. popup.css - Contains all styles for the modal and 3 steps.
+2. popup.js - Contains all logic (triggers, local storage, flow).
+3. demo_PRODUCTION.html - A demo page showing the popup in action.
+
+Implementation Instructions
+---------------------------
+
+1. Upload Files
+   Place `popup.css` and `popup.js` in your assets folder (e.g., /assets/css/ and /assets/js/).
+
+2. Include CSS
+   Add this line to the <head> of your product pages:
+   <link rel="stylesheet" href="/path/to/popup.css">
+
+3. Include JS
+   Add this line at the end of <body> (before </body> tag):
+   <script src="/path/to/popup.js"></script>
+
+4. Assets
+   Ensure the images (Step 1/2/3 backgrounds if used) are accessible.
+   The current code uses `20260101_MeinPointOfSale_PopUp_1.png`.
+   Update the image path in `popup.js` (Step 1 HTML) to point to your final image location.
+
+Configuration
+-------------
+Inside `popup.js`, you can adjust the `CONFIG` object at the top:
+- dwellSeconds: Time in seconds before popup triggers (Default: 65).
+- scrollThreshold: Scroll percentage (0.0 to 1.0) required (Default: 0.60).
+- suppress: Days to hide the popup after Close/Use.
+
+Backend Integration (Optional)
+------------------------------
+Currently, the form uses `mailto:` for instant no-backend setup.
+To switch to a backend API:
+1. Open `popup.js`.
+2. Find `handleSubmit` function.
+3. Replace the `window.location.href = mailtoLink` part with your `fetch()` call to your API.
+
+Testing
+-------
+- Use the "Clear Popup State" button in the demo (or `localStorage.clear()` in console) to reset your session while testing.
+
+HM Developer Tool
+-----------------
+Verified by HM Developer.

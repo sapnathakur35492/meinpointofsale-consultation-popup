@@ -1,0 +1,227 @@
+<!-- =========================
+     Popup 1 (CI-Blau) – meinpointof.sale
+     Trigger: 40s Inaktivität (mousemove/scroll/keydown/mousedown)
+     Desktop only
+     ========================= -->
+
+<style>
+  :root{
+    /* CI Blau bitte ggf. anpassen */
+    --ciBlue:#0A4EA3;
+    --ciBlueDark:#083D80;
+
+    --overlay: rgba(5,20,55,.62);
+    --text:#0f172a;
+    --muted:#475569;
+    --border:#e2e8f0;
+    --shadow: 0 24px 70px rgba(0,0,0,.38);
+    --radius:18px;
+  }
+
+  .mpos-overlay{
+    position:fixed; inset:0;
+    background:var(--overlay);
+    display:none;
+    align-items:center; justify-content:center;
+    padding:18px;
+    z-index:99999;
+  }
+  .mpos-overlay.is-open{ display:flex; }
+
+  .mpos-modal{
+    width:min(880px, 100%);
+    background:#fff;
+    border-radius:var(--radius);
+    box-shadow:var(--shadow);
+    overflow:hidden;
+    font-family:system-ui,-apple-system,Segoe UI,Roboto,Helvetica,Arial;
+    color:var(--text);
+    transform:translateY(10px);
+    opacity:0;
+    transition:.2s ease;
+  }
+  .mpos-overlay.is-open .mpos-modal{
+    transform:translateY(0);
+    opacity:1;
+  }
+
+  .mpos-hero{
+    position:relative;
+    min-height:260px;
+    background:url("assets/images/popup/popup_step1_hero.jpg") center/cover no-repeat;
+  }
+  .mpos-hero::before{
+    content:"";
+    position:absolute; inset:0;
+    /* CI Blau Verlauf für Lesbarkeit */
+    background:linear-gradient(90deg,
+      rgba(10,78,163,.92),
+      rgba(10,78,163,.55),
+      rgba(10,78,163,.18)
+    );
+  }
+  .mpos-hero-content{
+    position:relative;
+    padding:22px 22px 18px 22px;
+    display:flex;
+    justify-content:space-between;
+    gap:12px;
+  }
+  .mpos-close{
+    border:0;
+    background:rgba(255,255,255,.18);
+    color:#fff;
+    width:40px; height:40px;
+    border-radius:12px;
+    cursor:pointer;
+    font-size:20px;
+    line-height:40px;
+    flex:0 0 auto;
+  }
+  .mpos-title{
+    margin:0;
+    color:#fff;
+    font-weight:900;
+    font-size:clamp(20px, 3vw, 30px);
+    max-width:42ch;
+  }
+  .mpos-subtitle{
+    margin:10px 0 0 0;
+    color:rgba(255,255,255,.95);
+    font-size:15px;
+    line-height:1.5;
+    max-width:70ch;
+  }
+  .mpos-trustbar{
+    position:absolute;
+    left:18px;
+    bottom:14px;
+    background:rgba(255,255,255,.96);
+    border:1px solid rgba(226,232,240,.95);
+    padding:10px 12px;
+    border-radius:999px;
+    font-size:13px;
+    display:inline-flex;
+    gap:8px;
+    align-items:center;
+  }
+
+  .mpos-body{ padding:18px 22px 22px 22px; }
+  .mpos-h2{ margin:0 0 8px 0; font-size:18px; font-weight:900; }
+  .mpos-p{ margin:0 0 14px 0; color:var(--muted); font-size:14px; line-height:1.55; }
+
+  .mpos-actions{ display:flex; gap:12px; flex-wrap:wrap; align-items:center; }
+  .mpos-btn{
+    border:0;
+    border-radius:14px;
+    padding:12px 14px;
+    cursor:pointer;
+    font-weight:900;
+    font-size:14px;
+  }
+  .mpos-btn-primary{ background:var(--ciBlue); color:#fff; }
+  .mpos-btn-primary:hover{ background:var(--ciBlueDark); }
+  .mpos-btn-ghost{
+    background:transparent;
+    color:var(--muted);
+    text-decoration:underline;
+    padding-left:6px; padding-right:6px;
+  }
+
+  @media (max-width:640px){
+    .mpos-hero{ min-height:300px; }
+  }
+</style>
+
+<div class="mpos-overlay" id="mposOverlay" aria-hidden="true">
+  <div class="mpos-modal" role="dialog" aria-modal="true" aria-labelledby="mposTitle">
+    <div class="mpos-hero">
+      <div class="mpos-hero-content">
+        <div>
+          <h1 class="mpos-title" id="mposTitle">
+            Brauchst du kurz Unterstützung bei deiner Verpackung oder deinem Aufsteller?
+          </h1>
+          <p class="mpos-subtitle">
+            Fragen zu Maßen, Stabilität oder Einsatzbereich? Kostenlos & unverbindlich.
+          </p>
+        </div>
+        <button class="mpos-close" id="mposClose" aria-label="Schließen">×</button>
+      </div>
+
+      <div class="mpos-trustbar">
+        ?? <span>Kein Spam, keine Werbung. Wir melden uns nur einmal zu deinem Projekt.</span>
+      </div>
+    </div>
+
+    <div class="mpos-body">
+      <h2 class="mpos-h2">Kostenlos & unverbindlich</h2>
+      <p class="mpos-p">
+        Wenn du willst, schauen wir kurz gemeinsam drauf – damit du Fehlentscheidungen vermeidest.
+      </p>
+
+      <div class="mpos-actions">
+        <button class="mpos-btn mpos-btn-primary" id="mposPrimary">Ja, kurze Beratung</button>
+        <button class="mpos-btn mpos-btn-ghost" id="mposDismiss">Ich schaue erst weiter</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  const IDLE_MS = 40000;
+
+  const overlay = document.getElementById("mposOverlay");
+  const closeBtn = document.getElementById("mposClose");
+  const dismissBtn = document.getElementById("mposDismiss");
+  const primaryBtn = document.getElementById("mposPrimary");
+
+  let idleTimer = null;
+  let shown = false;
+
+  function isDesktopPointer(){
+    return window.matchMedia && window.matchMedia("(pointer:fine)").matches;
+  }
+
+  function openPopup(){
+    overlay.classList.add("is-open");
+    overlay.setAttribute("aria-hidden","false");
+  }
+
+  function closePopup(){
+    overlay.classList.remove("is-open");
+    overlay.setAttribute("aria-hidden","true");
+  }
+
+  function tryShow(){
+    if(shown) return;
+    if(!isDesktopPointer()) return;
+    shown = true;
+    openPopup();
+  }
+
+  function resetIdle(){
+    if(!isDesktopPointer()) return;
+    clearTimeout(idleTimer);
+    idleTimer = setTimeout(tryShow, IDLE_MS);
+  }
+
+  // Start
+  resetIdle();
+  window.addEventListener("mousemove", resetIdle, {passive:true});
+  window.addEventListener("scroll", resetIdle, {passive:true});
+  window.addEventListener("keydown", resetIdle);
+  window.addEventListener("mousedown", resetIdle, {passive:true});
+
+  // Close actions
+  closeBtn.addEventListener("click", closePopup);
+  dismissBtn.addEventListener("click", closePopup);
+  overlay.addEventListener("click", (e)=>{ if(e.target===overlay) closePopup(); });
+
+  // CTA (hier könnt ihr später Step2 öffnen oder Scroll zum Kontakt)
+  primaryBtn.addEventListener("click", () => {
+    // TODO: Step2/Step3 öffnen oder Kontakt-Anker anspringen
+    closePopup();
+  });
+})();
+</script>
